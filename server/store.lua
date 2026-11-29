@@ -214,7 +214,7 @@ function Store.PointNear(shop, kind, coords, slack)
     if not coords then return nil end
 
     for _, point in ipairs(shop and shop.points or {}) do
-        if point.kind == kind then
+        if Util.KindMatches(kind, point.kind) then
             local at = vector3(point.coords.x, point.coords.y, point.coords.z)
 
             if #(coords - at) <= (point.radius or 3.0) + (slack or 2.0) then

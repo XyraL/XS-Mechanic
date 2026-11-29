@@ -591,7 +591,7 @@
         XS.state.tuneSlot = 'respray';
 
         XS.post('pickPart', Object.assign({
-            paint: true, slotId: 'respray', category: 'respray',
+            paint: true, slotId: `respray_${data.part || 'primary'}`, category: 'respray',
         }, data));
     }
 

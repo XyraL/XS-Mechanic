@@ -11,6 +11,7 @@ Tuning = {}
 
      handlingOverwrites = true  replaces the value outright
      handlingOverwrites = false adds to whatever the vehicle already had
+     scale                      multiplies the vehicle's own value, so it helps every car
      applyOrder                 lower numbers apply first, for overlapping fields
      restricted                 'combustion', 'electric' or nil for anything
      blacklist                  spawn codes that may never take this option ]]
@@ -32,17 +33,14 @@ Tuning.Options = {
             name = 'I4 Turbo 2.0',
             info = 'Small and revvy. Best on something light.',
             item = 'i4_engine',
-            price = 18000,
+            price = 9000,
             audio = 'FUTO',
             restricted = 'combustion',
             applyOrder = 1,
-            handlingOverwrites = true,
-            handling = {
-                fInitialDriveForce = 0.33,
-                fDriveInertia = 1.25,
-                fInitialDriveMaxFlatVel = 155.0,
-                fClutchChangeRateScaleUpShift = 3.2,
-                fClutchChangeRateScaleDownShift = 3.2,
+            scale = {
+                fInitialDriveForce = 1.08,
+                fInitialDriveMaxFlatVel = 1.03,
+                fDriveInertia = 1.05,
             },
         },
         {
@@ -50,53 +48,44 @@ Tuning.Options = {
             name = 'V6 3.5',
             info = 'The sensible one.',
             item = 'v6_engine',
-            price = 26000,
+            price = 14000,
             audio = 'SULTAN',
             restricted = 'combustion',
             applyOrder = 1,
-            handlingOverwrites = true,
-            handling = {
-                fInitialDriveForce = 0.37,
-                fDriveInertia = 1.15,
-                fInitialDriveMaxFlatVel = 168.0,
-                fClutchChangeRateScaleUpShift = 2.8,
-                fClutchChangeRateScaleDownShift = 2.8,
+            scale = {
+                fInitialDriveForce = 1.12,
+                fInitialDriveMaxFlatVel = 1.05,
+                fDriveInertia = 1.03,
             },
         },
         {
             id = 'v8',
             name = 'V8 6.2',
-            info = 'Torque everywhere. Heavy over the front axle.',
+            info = 'Torque everywhere.',
             item = 'v8_engine',
-            price = 42000,
+            price = 22000,
             audio = 'DOMINATOR',
             restricted = 'combustion',
             applyOrder = 1,
-            handlingOverwrites = true,
-            handling = {
-                fInitialDriveForce = 0.42,
-                fDriveInertia = 1.05,
-                fInitialDriveMaxFlatVel = 182.0,
-                fClutchChangeRateScaleUpShift = 2.4,
-                fClutchChangeRateScaleDownShift = 2.4,
+            scale = {
+                fInitialDriveForce = 1.18,
+                fInitialDriveMaxFlatVel = 1.07,
+                fDriveInertia = 1,
             },
         },
         {
             id = 'v12',
             name = 'V12 6.5',
-            info = 'Do not put this in a hatchback and complain.',
+            info = 'The most power any car here can take.',
             item = 'v12_engine',
-            price = 78000,
+            price = 38000,
             audio = 'ADDER',
             restricted = 'combustion',
             applyOrder = 1,
-            handlingOverwrites = true,
-            handling = {
-                fInitialDriveForce = 0.48,
-                fDriveInertia = 0.95,
-                fInitialDriveMaxFlatVel = 205.0,
-                fClutchChangeRateScaleUpShift = 2.1,
-                fClutchChangeRateScaleDownShift = 2.1,
+            scale = {
+                fInitialDriveForce = 1.25,
+                fInitialDriveMaxFlatVel = 1.1,
+                fDriveInertia = 0.97,
             },
         },
         {
@@ -104,32 +93,31 @@ Tuning.Options = {
             name = 'Electric Motor',
             info = 'Instant torque, no gears to speak of.',
             item = 'electric_motor',
-            price = 65000,
+            price = 34000,
             audio = 'VOLTIC',
             restricted = 'electric',
             applyOrder = 1,
-            handlingOverwrites = true,
-            handling = {
-                fInitialDriveForce = 0.46,
-                fDriveInertia = 1.6,
-                fInitialDriveMaxFlatVel = 190.0,
+            scale = {
+                fInitialDriveForce = 1.22,
+                fInitialDriveMaxFlatVel = 1.06,
+                fDriveInertia = 1.2,
             },
         },
     },
 
     drivetrains = {
         {
-            id = 'fwd', name = 'Front Wheel Drive', item = 'drivetrain_kit', price = 14000,
+            id = 'fwd', name = 'Front Wheel Drive', item = 'drivetrain_kit', price = 7000,
             applyOrder = 2, handlingOverwrites = true,
             handling = { fDriveBiasFront = 1.0 },
         },
         {
-            id = 'rwd', name = 'Rear Wheel Drive', item = 'drivetrain_kit', price = 14000,
+            id = 'rwd', name = 'Rear Wheel Drive', item = 'drivetrain_kit', price = 7000,
             applyOrder = 2, handlingOverwrites = true,
             handling = { fDriveBiasFront = 0.0 },
         },
         {
-            id = 'awd', name = 'All Wheel Drive', item = 'drivetrain_kit', price = 22000,
+            id = 'awd', name = 'All Wheel Drive', item = 'drivetrain_kit', price = 12000,
             info = 'Traction everywhere, a little more weight.',
             applyOrder = 2, handlingOverwrites = true,
             handling = { fDriveBiasFront = 0.5 },
@@ -138,26 +126,26 @@ Tuning.Options = {
 
     turbos = {
         {
-            id = 'stage1', name = 'Stage 1 Turbo', item = 'turbo_kit', price = 20000,
-            applyOrder = 3, handlingOverwrites = false,
-            handling = { fInitialDriveForce = 0.04, fInitialDriveMaxFlatVel = 8.0 },
+            id = 'stage1', name = 'Stage 1 Turbo', item = 'turbo_kit', price = 10000,
+            applyOrder = 3,
+            scale = { fInitialDriveForce = 1.05, fInitialDriveMaxFlatVel = 1.02 },
         },
         {
-            id = 'stage2', name = 'Stage 2 Turbo', item = 'turbo_kit', price = 38000,
+            id = 'stage2', name = 'Stage 2 Turbo', item = 'turbo_kit', price = 18000,
             info = 'More boost, more heat. Service it more often.',
-            applyOrder = 3, handlingOverwrites = false,
-            handling = { fInitialDriveForce = 0.08, fInitialDriveMaxFlatVel = 15.0 },
+            applyOrder = 3,
+            scale = { fInitialDriveForce = 1.1, fInitialDriveMaxFlatVel = 1.04 },
         },
     },
 
     brakes = {
         {
-            id = 'street', name = 'Street Brakes', item = 'brake_kit', price = 9000,
+            id = 'street', name = 'Street Brakes', item = 'brake_kit', price = 5000,
             applyOrder = 4, handlingOverwrites = false,
             handling = { fBrakeForce = 0.15 },
         },
         {
-            id = 'track', name = 'Track Brakes', item = 'brake_kit', price = 24000,
+            id = 'track', name = 'Track Brakes', item = 'brake_kit', price = 12000,
             applyOrder = 4, handlingOverwrites = false,
             handling = { fBrakeForce = 0.35, fBrakeBiasFront = 0.02 },
         },
@@ -165,12 +153,12 @@ Tuning.Options = {
 
     tyres = {
         {
-            id = 'sport', name = 'Sport Tyres', item = 'tyre_kit', price = 8000,
+            id = 'sport', name = 'Sport Tyres', item = 'tyre_kit', price = 4000,
             applyOrder = 5, handlingOverwrites = false,
             handling = { fTractionCurveMax = 0.15, fTractionCurveMin = 0.12 },
         },
         {
-            id = 'semislick', name = 'Semi Slicks', item = 'tyre_kit', price = 19000,
+            id = 'semislick', name = 'Semi Slicks', item = 'tyre_kit', price = 9000,
             info = 'Grippy when warm, awful in the wet.',
             applyOrder = 5, handlingOverwrites = false,
             handling = { fTractionCurveMax = 0.30, fTractionCurveMin = 0.24, fTractionLossMult = -0.05 },
@@ -179,12 +167,12 @@ Tuning.Options = {
 
     gearboxes = {
         {
-            id = 'close', name = 'Close Ratio', item = 'gearbox_kit', price = 22000,
+            id = 'close', name = 'Close Ratio', item = 'gearbox_kit', price = 10000,
             applyOrder = 6, handlingOverwrites = false,
             handling = { fClutchChangeRateScaleUpShift = 1.2, fClutchChangeRateScaleDownShift = 1.2 },
         },
         {
-            id = 'sequential', name = 'Sequential', item = 'gearbox_kit', price = 46000,
+            id = 'sequential', name = 'Sequential', item = 'gearbox_kit', price = 22000,
             info = 'Shifts fast enough to notice.',
             applyOrder = 6, handlingOverwrites = false,
             handling = { fClutchChangeRateScaleUpShift = 2.5, fClutchChangeRateScaleDownShift = 2.5 },
@@ -194,7 +182,7 @@ Tuning.Options = {
 
     drift = {
         {
-            id = 'drift', name = 'Drift Setup', item = 'drift_kit', price = 26000,
+            id = 'drift', name = 'Drift Setup', item = 'drift_kit', price = 12000,
             info = 'Loose on purpose. Not faster.',
             applyOrder = 7, handlingOverwrites = false,
             handling = {

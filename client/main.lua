@@ -374,7 +374,7 @@ function XSM.NearPoints()
         local has = false
 
         for _, point in ipairs(shop.points or {}) do
-            if point.kind == kind then has = true break end
+            if Util.KindMatches(kind, point.kind) then has = true break end
         end
 
         if has then near[kind] = Zones.OnPoint(shop, kind, coords) ~= nil end

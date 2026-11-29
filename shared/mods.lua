@@ -18,11 +18,11 @@ Mods.Slots = {
     { slot = 13, id = 'transmission',  label = 'Transmission',      category = 'performance', levels = true },
     { slot = 15, id = 'suspension',    label = 'Suspension',        category = 'performance', levels = true },
     { slot = 16, id = 'armour',        label = 'Armour',            category = 'performance', levels = true },
-    { slot = 18, id = 'turbo',         label = 'Turbo',             category = 'performance', toggle = true },
+    { slot = 18, id = 'turbo',         label = 'Turbo',             category = 'performance', toggle = true, on = 'Turbo', off = 'No Turbo' },
 
     { slot = 14, id = 'horn',          label = 'Horn',              category = 'extras', flatPrice = true },
-    { slot = 20, id = 'tyreSmoke',     label = 'Tyre Smoke',        category = 'extras', toggle = true },
-    { slot = 22, id = 'xenon',         label = 'Headlights',        category = 'lights', toggle = true },
+    { slot = 20, id = 'tyreSmoke',     label = 'Tyre Smoke',        category = 'extras', toggle = true, on = 'Tyre Smoke', off = 'No Tyre Smoke' },
+    { slot = 22, id = 'xenon',         label = 'Headlights',        category = 'lights', toggle = true, on = 'Xenon Headlights', off = 'Stock Headlights' },
 
     { slot = 23, id = 'frontWheels',   label = 'Wheels',            category = 'wheels' },
     { slot = 24, id = 'backWheels',    label = 'Back Wheels',       category = 'wheels', bikesOnly = true },
@@ -60,9 +60,39 @@ for _, entry in ipairs(Mods.Slots) do
 end
 
 Mods.Special = {
-    tint   = { id = 'tint',   label = 'Window Tint', category = 'cosmetics', min = 0,  max = 6 },
-    plate  = { id = 'plate',  label = 'Plate',       category = 'plate',     min = 0,  max = 31 },
-    wheels = { id = 'wheels', label = 'Wheels',      category = 'wheels',    min = -1, max = 255, slot = 23 },
+    tint        = { id = 'tint',        label = 'Window Tint',   category = 'cosmetics', min = 0,  max = 6 },
+    plate       = { id = 'plate',       label = 'Plate',         category = 'plate',     min = 0,  max = 31 },
+    wheels      = { id = 'wheels',      label = 'Wheels',        category = 'wheels',    min = -1, max = 255, slot = 23 },
+    xenonColour = { id = 'xenonColour', label = 'Xenon Colour',  category = 'lights',    min = -1, max = 12 },
+    neon        = { id = 'neon',        label = 'Neon Kit',      category = 'lights',    min = 0,  max = 7 },
+    neonColour  = { id = 'neonColour',  label = 'Neon Colour',   category = 'lights',    min = 0,  max = 12 },
+}
+
+Mods.NeonLayouts = {
+    { id = 0, label = 'None',          sides = {} },
+    { id = 1, label = 'Front',         sides = { 2 } },
+    { id = 2, label = 'Back',          sides = { 3 } },
+    { id = 3, label = 'Sides',         sides = { 0, 1 } },
+    { id = 4, label = 'Front and Back', sides = { 2, 3 } },
+    { id = 5, label = 'Front and Sides', sides = { 0, 1, 2 } },
+    { id = 6, label = 'Back and Sides', sides = { 0, 1, 3 } },
+    { id = 7, label = 'All Around',    sides = { 0, 1, 2, 3 } },
+}
+
+Mods.NeonColours = {
+    { id = 0,  label = 'White',         rgb = { 222, 222, 255 } },
+    { id = 1,  label = 'Blue',          rgb = { 2, 21, 255 } },
+    { id = 2,  label = 'Electric Blue', rgb = { 3, 83, 255 } },
+    { id = 3,  label = 'Mint Green',    rgb = { 0, 255, 140 } },
+    { id = 4,  label = 'Lime Green',    rgb = { 94, 255, 1 } },
+    { id = 5,  label = 'Yellow',        rgb = { 255, 255, 0 } },
+    { id = 6,  label = 'Golden Shower', rgb = { 255, 150, 0 } },
+    { id = 7,  label = 'Orange',        rgb = { 255, 62, 0 } },
+    { id = 8,  label = 'Red',           rgb = { 255, 1, 1 } },
+    { id = 9,  label = 'Pony Pink',     rgb = { 255, 50, 100 } },
+    { id = 10, label = 'Hot Pink',      rgb = { 255, 5, 190 } },
+    { id = 11, label = 'Purple',        rgb = { 35, 1, 255 } },
+    { id = 12, label = 'Blacklight',    rgb = { 15, 3, 255 } },
 }
 
 function Mods.PriceLevel(slotId, index)

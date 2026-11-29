@@ -90,6 +90,7 @@ local function read(vehicle)
         toggles = toggles,
         wheelType = GetVehicleWheelType(vehicle),
         wheelVariation = GetVehicleModVariation(vehicle, 23),
+        rearVariation = GetVehicleModVariation(vehicle, 24),
         primary = primary, secondary = secondary,
         pearl = pearl, wheelColour = wheelColour,
         customPrimary = customPrimary,
@@ -116,7 +117,7 @@ local function restore(vehicle, was)
         if index == -1 then
             RemoveVehicleMod(vehicle, slot)
         else
-            SetVehicleMod(vehicle, slot, index, slot == 23 and was.wheelVariation or false)
+            SetVehicleMod(vehicle, slot, index, (slot == 23 and was.wheelVariation) or (slot == 24 and was.rearVariation) or false)
         end
     end
 
@@ -238,6 +239,18 @@ function Preview.Show(data)
         SetVehicleNumberPlateTextIndex(vehicle, index)
     elseif data.slotId == 'tint' then
         SetVehicleWindowTint(vehicle, index)
+    elseif data.slotId == 'xenonColour' then
+        ToggleVehicleMod(vehicle, 22, true)
+        SetVehicleXenonLightsColour(vehicle, index == -1 and 255 or index)
+    elseif data.slotId == 'neon' then
+        local layout = Mods.NeonLayouts[(index or 0) + 1] or Mods.NeonLayouts[1]
+        for side = 0, 3 do SetVehicleNeonLightEnabled(vehicle, side, false) end
+        for _, side in ipairs(layout.sides) do SetVehicleNeonLightEnabled(vehicle, side, true) end
+    elseif data.slotId == 'neonColour' then
+        local colour = Mods.NeonColours[(index or 0) + 1]
+        if colour then SetVehicleNeonLightsColour(vehicle, colour.rgb[1], colour.rgb[2], colour.rgb[3]) end
+    elseif slot and Mods.BySlot[slot] and Mods.BySlot[slot].toggle then
+        ToggleVehicleMod(vehicle, slot, index ~= -1)
     elseif data.legacy then
         SetVehicleLivery(vehicle, index)
     elseif slot then

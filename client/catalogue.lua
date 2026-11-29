@@ -33,8 +33,24 @@ local function stockLabel(entry)
 end
 
 -- One mod slot, as the model actually defines it.
+local function readToggle(vehicle, entry)
+    return {
+        id = entry.id,
+        slot = entry.slot,
+        label = entry.label,
+        category = entry.category,
+        toggle = true,
+        current = IsToggleModOn(vehicle, entry.slot) and 0 or -1,
+        options = {
+            { index = -1, label = entry.off or ('No ' .. entry.label) },
+            { index = 0, label = entry.on or entry.label },
+        },
+    }
+end
+
 local function readSlot(vehicle, entry, spawnCode)
     if Mods.SlotBlocked(entry.slot, spawnCode) then return nil end
+    if entry.toggle then return readToggle(vehicle, entry) end
 
     local count = GetNumVehicleMods(vehicle, entry.slot)
     if count <= 0 then return nil end
@@ -70,6 +86,8 @@ local function readWheels(vehicle, spawnCode)
     local original = GetVehicleWheelType(vehicle)
     local currentMod = GetVehicleMod(vehicle, 23)
     local custom = GetVehicleModVariation(vehicle, 23)
+    local rearMod = GetVehicleMod(vehicle, 24)
+    local rearCustom = GetVehicleModVariation(vehicle, 24)
     local types = {}
 
     -- Switching wheel type rewrites the available list, so each one is asked in
@@ -94,6 +112,7 @@ local function readWheels(vehicle, spawnCode)
 
     SetVehicleWheelType(vehicle, original)
     SetVehicleMod(vehicle, 23, currentMod, custom)
+    if GetVehicleClass(vehicle) == 8 then SetVehicleMod(vehicle, 24, rearMod, rearCustom) end
 
     if #types == 0 then return nil end
 
@@ -164,6 +183,55 @@ local function readPlates(vehicle)
         current = GetVehicleNumberPlateTextIndex(vehicle),
         options = options,
     }
+end
+
+local function readLights(vehicle, spawnCode)
+    local class = GetVehicleClass(vehicle)
+    if class == 13 then return {} end
+
+    local out = {}
+
+    if not Mods.SlotBlocked('xenonColour', spawnCode) then
+        local colour = GetVehicleXenonLightsColour(vehicle)
+        local options = {}
+        for _, entry in ipairs(Mods.XenonColours) do options[#options + 1] = { index = entry.id, label = entry.label } end
+        out[#out + 1] = {
+            id = 'xenonColour', label = 'Xenon Colour', category = 'lights',
+            current = (colour and colour >= 0 and colour <= 12) and colour or -1,
+            options = options,
+        }
+    end
+
+    if class ~= 8 and not Mods.SlotBlocked('neon', spawnCode) then
+        local on = {}
+        for side = 0, 3 do on[side] = IsVehicleNeonLightEnabled(vehicle, side) end
+
+        local current = 0
+        for _, layout in ipairs(Mods.NeonLayouts) do
+            local same = true
+            for side = 0, 3 do
+                local wanted = false
+                for _, s in ipairs(layout.sides) do if s == side then wanted = true end end
+                if wanted ~= (on[side] == true or on[side] == 1) then same = false break end
+            end
+            if same then current = layout.id break end
+        end
+
+        local layouts = {}
+        for _, layout in ipairs(Mods.NeonLayouts) do layouts[#layouts + 1] = { index = layout.id, label = layout.label } end
+        out[#out + 1] = { id = 'neon', label = 'Neon Kit', category = 'lights', current = current, options = layouts }
+
+        local r, g, b = GetVehicleNeonLightsColour(vehicle)
+        local colourNow = -1
+        local colours = {}
+        for _, entry in ipairs(Mods.NeonColours) do
+            colours[#colours + 1] = { index = entry.id, label = entry.label }
+            if entry.rgb[1] == r and entry.rgb[2] == g and entry.rgb[3] == b then colourNow = entry.id end
+        end
+        out[#out + 1] = { id = 'neonColour', label = 'Neon Colour', category = 'lights', current = colourNow, options = colours }
+    end
+
+    return out
 end
 
 -- Window tint is the game's own short list rather than a mod slot, so every car
@@ -245,6 +313,8 @@ function Catalogue.Build(vehicle)
 
     local tint = readTint(vehicle, spawnCode)
     if tint then slots[#slots + 1] = tint end
+
+    for _, light in ipairs(readLights(vehicle, spawnCode)) do slots[#slots + 1] = light end
 
     local class = GetVehicleClass(vehicle)
 

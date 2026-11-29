@@ -438,19 +438,29 @@ RegisterNUICallback('billOrder', serverCall('billRest'))
 
 -- The lines with no part behind them. Everything else is fitted by using the
 -- part at the car; these have nothing to use.
+local function backToOrders(mode, shopId)
+    if not mode or XSM.open then return end
+    XSM.Open(mode, shopId)
+    XSM.Show('orders')
+end
+
 RegisterNUICallback('fitByHand', function(_, cb)
     cb({ ok = true })
 
+    local mode, shopId = XSM.mode, XSM.shop and XSM.shop.id
     XSM.Close()
     Install.ByHand()
+    backToOrders(mode, shopId)
 end)
 
 -- One line off the work order screen, with the car in front of you.
 RegisterNUICallback('fitOrderLine', function(data, cb)
     cb({ ok = true })
 
+    local mode, shopId = XSM.mode, XSM.shop and XSM.shop.id
     XSM.Close()
     Install.Line(tonumber(data and data.id), tonumber(data and data.line))
+    backToOrders(mode, shopId)
 end)
 
 RegisterNUICallback('submitOrder', function(_, cb)

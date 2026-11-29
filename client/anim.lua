@@ -162,6 +162,40 @@ end
      progress bar has already gone.
 
      Returns true if the mechanic saw it through. ]]
+local CAR_POSE = { dict = 'mini@repair', clip = 'fixing_a_ped' }
+local UNDER_HOOD = { performance = true, service = true, repair = true, tuning = true }
+
+function Anim.OnCar(seconds, label, vehicle, category)
+    seconds = tonumber(seconds) or 0
+    if seconds <= 0 then return true end
+
+    local ped = cache.ped
+    local here = vehicle and DoesEntityExist(vehicle)
+    local custom = Config.Tuning and Config.Tuning.animation
+    local entry = loadable(custom) or loadable(CAR_POSE) or Anim.For()
+    local hood = here and UNDER_HOOD[category] and GetIsDoorValid(vehicle, 4)
+
+    if here then
+        TaskTurnPedToFaceEntity(ped, vehicle, 800)
+        Wait(800)
+    end
+
+    if hood then SetVehicleDoorOpen(vehicle, 4, false, false) end
+
+    local done = lib.progressCircle({
+        duration = math.floor(seconds * 1000),
+        label = label or 'Working',
+        position = 'bottom',
+        canCancel = true,
+        disable = { move = true, car = true, combat = true },
+        anim = entry and { dict = entry.dict, clip = entry.clip, flag = 1 } or nil,
+    })
+
+    if hood and DoesEntityExist(vehicle) then SetVehicleDoorShut(vehicle, 4, false) end
+
+    return done == true
+end
+
 function Anim.Work(seconds, label)
     seconds = tonumber(seconds) or 0
     if seconds <= 0 then return true end

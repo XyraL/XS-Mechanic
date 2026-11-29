@@ -164,6 +164,10 @@ Everything else is optional and detected automatically: inventory, target,
 banking and phone. Set any of them by hand in `Config.Bridges` if the detection
 guesses wrong.
 
+Shop points open with E by default. Set `Config.Bridges.openWith = 'target'` to use
+ox_target or qb-target instead. Mechanics start each login off duty and clock in
+at the clock point (`Config.Jobs.startOffDuty`).
+
 ## Setup
 
 ### 1. Install it

@@ -38,6 +38,7 @@ local function collectFields(options)
 
     for _, option in ipairs(options) do
         for field in pairs(option.handling or {}) do fields[field] = true end
+        for field in pairs(option.scale or {}) do fields[field] = true end
     end
 
     for _, field in pairs(FIELDS) do fields[field] = true end
@@ -71,6 +72,10 @@ function Perf.Apply(vehicle, profile)
                 values[field] = (values[field] or 0.0) + amount
             end
         end
+
+        for field, factor in pairs(option.scale or {}) do
+            values[field] = (values[field] or 0.0) * factor
+        end
     end
 
     -- Wear is applied last and always multiplies, so a worn car is worse than
@@ -96,9 +101,20 @@ function Perf.Apply(vehicle, profile)
             SetVehicleHandlingInt(vehicle, 'CHandlingData', 'nInitialDriveGears', option.gears)
         end
 
-        if option.audio and option.audio ~= '' then
+        if option.audio and option.audio ~= '' and Config.CustomTuning.engineSound ~= false then
             ForceVehicleEngineAudio(vehicle, option.audio)
         end
+    end
+
+    pcall(ModifyVehicleTopSpeed, vehicle, 1.0)
+
+    if NetworkGetEntityOwner(vehicle) == PlayerId() then
+        SetVehicleModKit(vehicle, 0)
+        for _, slot in ipairs({ 11, 12, 13, 15 }) do
+            local level = GetVehicleMod(vehicle, slot)
+            if level >= 0 then SetVehicleMod(vehicle, slot, level, false) end
+        end
+        if IsToggleModOn(vehicle, 18) then ToggleVehicleMod(vehicle, 18, true) end
     end
 
     if Config.Tuning.nos and fitted.nos then

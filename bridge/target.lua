@@ -3,6 +3,8 @@ Target = { name = nil }
 if IsDuplicityVersion() then return end
 
 local function detect()
+    if (Config.Bridges.openWith or 'key') ~= 'target' then return 'builtin' end
+
     local forced = Config.Bridges.target
     if forced ~= 'auto' then return forced ~= 'none' and forced or nil end
 
@@ -105,7 +107,12 @@ function Target.AddEntity(id, entity, options)
         return
     end
 
-    zones[id] = { fallback = true, entity = entity, options = options }
+    local radius = 1.6
+    for _, option in ipairs(options) do
+        if option.distance then radius = math.max(radius, option.distance) end
+    end
+
+    zones[id] = { fallback = true, entity = entity, coords = GetEntityCoords(entity), radius = radius, options = options }
 end
 
 function Target.Remove(id)

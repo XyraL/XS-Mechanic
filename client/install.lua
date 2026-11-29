@@ -98,7 +98,7 @@ local function fit(vehicle, line, item)
         and (Config.CustomTuning.seconds[line.tuning.category] or Config.CustomTuning.seconds.default or 10)
         or (Config.Tuning.seconds[line.category] or Config.Tuning.seconds.default or 0)
 
-    if seconds > 0 and not Anim.Work(seconds, ('Fitting %s'):format(line.label or 'it')) then
+    if seconds > 0 and not Anim.OnCar(seconds, ('Fitting %s'):format(line.label or 'it'), vehicle, line.tuning and 'tuning' or line.category) then
         return false
     end
 
@@ -372,7 +372,7 @@ local function fitFree(vehicle, slot, option, item)
         and (Config.CustomTuning.seconds[slot.id] or Config.CustomTuning.seconds.default or 10)
         or (Config.Tuning.seconds[slot.category] or Config.Tuning.seconds.default or 0)
 
-    if seconds > 0 and not Anim.Work(seconds, ('Fitting %s'):format(option.label or slot.label)) then
+    if seconds > 0 and not Anim.OnCar(seconds, ('Fitting %s'):format(option.label or slot.label), vehicle, slot.package and 'tuning' or slot.category) then
         return false
     end
 

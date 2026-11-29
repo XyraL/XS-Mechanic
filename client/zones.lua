@@ -42,7 +42,7 @@ end
 -- have parked.
 function Zones.OnPoint(shop, kind, coords)
     for _, point in ipairs(shop and shop.points or {}) do
-        if point.kind == kind then
+        if Util.KindMatches(kind, point.kind) then
             local distance = #(coords - vector3(point.coords.x, point.coords.y, point.coords.z))
             if distance <= (point.radius or 3.0) then return point end
         end
@@ -113,44 +113,54 @@ local function spawnLaptop(shop, point)
     })
 end
 
+local function tuneOption(shop, point)
+    return {
+        id = 'tune',
+        label = 'Work on a vehicle',
+        icon = 'fa-solid fa-screwdriver-wrench',
+        canInteract = function() return canUseBay(shop) end,
+        action = function()
+            -- Whatever is sat on the bay is what this is about, so it is
+            -- connected before the panel opens rather than waiting to be
+            -- asked for.
+            local connected, why = XSM.ConnectAt(point.coords, (point.radius or 5.0) + 2.0)
+
+            -- A mechanic gets the tablet either way: they may be coming to
+            -- look at an invoice rather than at a car.
+            if jobMatches(shop) then
+                XSM.Open('tablet', shop.id)
+                return
+            end
+
+            if not connected then
+                XSM.Notify(why or 'Drive your vehicle onto the bay first.', 'error')
+                return
+            end
+
+            XSM.Open('bay', shop.id)
+        end,
+    }
+end
+
+local function repairOption(shop, point)
+    return {
+        id = 'repair',
+        label = 'Repair a vehicle',
+        icon = 'fa-solid fa-wrench',
+        canInteract = function() return jobMatches(shop) end,
+        action = function() Repair.AtBay(shop, point) end,
+    }
+end
+
 local function optionsFor(shop, point)
     if point.kind == 'tuning' then
-        return { {
-            id = 'tune',
-            label = 'Work on a vehicle',
-            icon = 'fa-solid fa-screwdriver-wrench',
-            canInteract = function() return canUseBay(shop) end,
-            action = function()
-                -- Whatever is sat on the bay is what this is about, so it is
-                -- connected before the panel opens rather than waiting to be
-                -- asked for.
-                local connected, why = XSM.ConnectAt(point.coords, (point.radius or 5.0) + 2.0)
-
-                -- A mechanic gets the tablet either way: they may be coming to
-                -- look at an invoice rather than at a car.
-                if jobMatches(shop) then
-                    XSM.Open('tablet', shop.id)
-                    return
-                end
-
-                if not connected then
-                    XSM.Notify(why or 'Drive your vehicle onto the bay first.', 'error')
-                    return
-                end
-
-                XSM.Open('bay', shop.id)
-            end,
-        } }
+        if not Config.Repair.bay.enabled then return { tuneOption(shop, point) } end
+        return { tuneOption(shop, point), repairOption(shop, point) }
     end
 
     if point.kind == 'repair' then
-        return { {
-            id = 'repair',
-            label = 'Repair a vehicle',
-            icon = 'fa-solid fa-wrench',
-            canInteract = function() return canUseBay(shop) end,
-            action = function() Repair.AtBay(shop, point) end,
-        } }
+        if not Config.Repair.bay.enabled then return { tuneOption(shop, point) } end
+        return { tuneOption(shop, point), repairOption(shop, point) }
     end
 
     if point.kind == 'storage' then
@@ -195,8 +205,12 @@ local function optionsFor(shop, point)
     if point.kind == 'duty' then
         return { {
             id = 'duty',
-            label = 'Clock on or off',
+            label = 'Clock in or out',
             icon = 'fa-solid fa-user-clock',
+            text = function()
+                local _, onDuty = Framework.GetJob()
+                return onDuty and 'Clock out' or 'Clock in'
+            end,
             canInteract = function()
                 local job = Framework.GetJob()
                 return job == shop.job
@@ -236,6 +250,13 @@ local function visibleTo(shop, point)
     return jobMatches(shop)
 end
 
+local builtFor = nil
+
+local function jobKey()
+    local job, onDuty = Framework.GetJob()
+    return ('%s|%s'):format(job or '', tostring(onDuty))
+end
+
 local function buildPoint(shop, point, hidden)
     if not visibleTo(shop, point) then
         hidden[#hidden + 1] = ('%s in %s (needs job "%s")'):format(point.kind, shop.name or shop.id, shop.job or '')
@@ -257,6 +278,7 @@ local function buildPoint(shop, point, hidden)
 end
 
 function Zones.Rebuild()
+    builtFor = jobKey()
     Target.Clear()
     clearProps()
     clearBlips()
@@ -301,18 +323,44 @@ function Zones.Rebuild()
     end
 end
 
--- Marker-and-key fallback for servers with no target resource. Only the points
--- the target bridge could not take are drawn here.
+local KEYS = { { code = 38, name = 'E' }, { code = 47, name = 'G' } }
+
+local function usable(options)
+    local out = {}
+    for _, option in ipairs(options or {}) do
+        if not option.canInteract or option.canInteract() then out[#out + 1] = option end
+    end
+    return out
+end
+
+local function textOf(option)
+    return option.text and option.text() or option.label
+end
+
+local function menu(options)
+    local entries = {}
+    for _, option in ipairs(options) do
+        entries[#entries + 1] = { title = textOf(option), icon = option.icon and option.icon:gsub('^fa%-solid fa%-', '') or nil, onSelect = option.action }
+    end
+    lib.registerContext({ id = 'xsmech_point', title = 'Mechanic', options = entries })
+    lib.showContext('xsmech_point')
+end
+
 CreateThread(function()
+    local shown = nil
+
     while true do
         local wait = 800
         local fallbacks = Target.Fallbacks()
+        local text = nil
 
-        if next(fallbacks) then
+        if next(fallbacks) and not IsNuiFocused() then
             local coords = GetEntityCoords(cache.ped)
             local nearest, nearestDist
 
             for id, zone in pairs(fallbacks) do
+                if zone.entity and DoesEntityExist(zone.entity) then zone.coords = GetEntityCoords(zone.entity) end
+
                 if zone.coords then
                     local dist = #(coords - vector3(zone.coords.x, zone.coords.y, zone.coords.z))
 
@@ -332,23 +380,37 @@ CreateThread(function()
                 end
             end
 
-            if nearest then
-                local entry = registered[nearest]
-                local option = entry and entry.options[1]
+            local options = nearest and usable(fallbacks[nearest].options) or {}
 
-                if option and (not option.canInteract or option.canInteract()) then
-                    lib.showTextUI(('[E] %s'):format(option.label), { position = 'left-center' })
-
-                    if IsControlJustPressed(0, 38) then
-                        lib.hideTextUI()
-                        option.action()
-                    end
-                else
+            if #options > #KEYS then
+                text = ('[E] %s'):format(fallbacks[nearest].label or 'Options')
+                if IsControlJustPressed(0, KEYS[1].code) then
                     lib.hideTextUI()
+                    shown = nil
+                    menu(options)
                 end
-            else
-                lib.hideTextUI()
+            elseif #options > 0 then
+                local parts = {}
+                for index, option in ipairs(options) do
+                    parts[#parts + 1] = ('[%s] %s'):format(KEYS[index].name, textOf(option))
+                end
+                text = table.concat(parts, '   ')
+
+                for index, option in ipairs(options) do
+                    if IsControlJustPressed(0, KEYS[index].code) then
+                        lib.hideTextUI()
+                        shown = nil
+                        text = nil
+                        option.action()
+                        break
+                    end
+                end
             end
+        end
+
+        if text ~= shown then
+            if text then lib.showTextUI(text, { position = 'left-center' }) else lib.hideTextUI() end
+            shown = text
         end
 
         Wait(wait)
@@ -359,18 +421,20 @@ end)
 -- you, and nothing tells the zones that. Polling the job is cheaper than
 -- knowing every framework's event name.
 CreateThread(function()
-    local was
-
     while true do
         Wait(4000)
 
-        local job, onDuty = Framework.GetJob()
-        local now = ('%s|%s'):format(job or '', tostring(onDuty))
-
-        if was and was ~= now then Zones.Rebuild() end
-
-        was = now
+        local now = jobKey()
+        if now ~= builtFor then Zones.Rebuild() end
     end
+end)
+
+RegisterNetEvent('XS-Mechanic:client:duty', function()
+    SetTimeout(600, Zones.Rebuild)
+end)
+
+RegisterNetEvent('QBCore:Client:SetDuty', function()
+    SetTimeout(600, Zones.Rebuild)
 end)
 
 -- Config.Debug draws every shop's boundary on the ground. Drawing a shape you

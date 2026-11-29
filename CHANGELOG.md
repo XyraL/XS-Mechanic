@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.0
+
+- Shop points open with E instead of the third eye
+- Every bay does both work orders and repairs
+- Paint, the light kit and bike wheels now work
+- Set openWith to target in the config to use the third eye again
+- Storage and other staff points no longer go missing after you log back in
+- Clocking in shows Clock in or Clock out, and mechanics start each login off duty
+- Primary, secondary, pearl and wheel colour all go on one order and all stick
+- Light kit: xenon headlights, xenon colour, neon kits and neon colour
+- Turbo and tyre smoke can now be fitted
+- Bikes: new wheels go on the back wheel too
+- Fitting from the work order brings the tablet back afterwards
+- Fitting a part uses the mechanic pose, facing the car, with the bonnet up for engine work
+- Upgrades stay on when a package is fitted too
+- Engine swaps and turbos now add to what the car has, so they help fast cars too
+- Packages cost about half what they did
+- Engine swap sounds can be turned off with engineSound in the config
+
+Replace everything except your config.lua. No SQL to run.
+
 ## 1.2.4
 
 - Business accounts now work if your bank starts later

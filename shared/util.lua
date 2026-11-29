@@ -1,5 +1,9 @@
 Util = {}
 
+function Util.KindMatches(want, have)
+    return want == have or (want == 'tuning' and have == 'repair')
+end
+
 function Util.Trim(s)
     if type(s) ~= 'string' then return '' end
     return (s:gsub('^%s+', ''):gsub('%s+$', ''))

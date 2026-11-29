@@ -37,7 +37,7 @@ local function onBay(src, shop, netId)
     local hasBay = false
 
     for _, point in ipairs(shop and shop.points or {}) do
-        if point.kind == 'tuning' then hasBay = true break end
+        if Util.KindMatches('tuning', point.kind) then hasBay = true break end
     end
 
     if not hasBay then return true end
@@ -633,8 +633,25 @@ RegisterNetEvent('XS-Mechanic:server:duty', function(shopId)
 
     if not Framework.SetDuty(src, not onDuty) then return end
 
-    Framework.Notify(src, onDuty and 'You are off duty.' or 'You are on duty.', 'inform')
+    Framework.Notify(src, onDuty and 'You clocked out.' or 'You clocked in.', 'inform')
+    TriggerClientEvent('XS-Mechanic:client:duty', src, not onDuty)
     TriggerClientEvent('XS-Mechanic:client:refresh', src)
+end)
+
+local function startOff(src)
+    if Config.Jobs.startOffDuty == false then return end
+
+    local job, onDuty = Framework.GetJob(src)
+    if not job or not onDuty or not Store.ByJob(job) then return end
+
+    Framework.SetDuty(src, false)
+    TriggerClientEvent('XS-Mechanic:client:duty', src, false)
+end
+
+AddEventHandler('QBCore:Server:PlayerLoaded', function(player)
+    local src = player and player.PlayerData and player.PlayerData.source
+    if not src then return end
+    SetTimeout(1500, function() startOff(src) end)
 end)
 
 -- The client owns the vehicle entity, so it is the only side that can read the

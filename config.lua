@@ -5,6 +5,7 @@ Config.Bridges = {
     framework = 'auto',   -- auto | qbox | qbcore
     inventory = 'auto',   -- auto | ox_inventory | qb-inventory | qs-inventory | codem-inventory | core_inventory | ps-inventory
     target    = 'auto',   -- auto | ox_target | qb-target | builtin
+    openWith  = 'key',    -- key: walk up and press E · target: use your target script (E when there is none)
     banking   = 'auto',   -- auto | qb-banking | Renewed-Banking | okokBanking | qb-management | none (the shop keeps its own ledger)
     phone     = 'auto',   -- auto | lb-phone | qs-smartphone | XS-Phone | qb-phone | none
     billing   = 'auto',   -- auto | okokBilling | esx_billing | qb-phone | none
@@ -69,6 +70,10 @@ Config.Jobs = {
 
     -- Respect on/off duty. With this off, holding the job is enough.
     requireDuty = false,
+
+    -- Mechanics start every login off duty and clock in at the clock point.
+    -- false keeps whatever your framework does (QBCore puts most jobs on duty).
+    startOffDuty = true,
 
     -- Let a boss hire, fire and promote from the tablet's Team app. Turn it off
     -- if you already run a boss menu and want that to be the only way.
@@ -290,6 +295,9 @@ Config.CustomTuning = {
     -- Seconds to fit one. An engine swap is deliberately slower than a set of
     -- tyres.
     seconds = { engineSwaps = 25, drivetrains = 18, gearboxes = 18, default = 10 },
+
+    -- An engine swap also swaps the engine sound. false keeps every car's own.
+    engineSound = true,
 }
 
 -- ── Dyno ─────────────────────────────────────────────────────────────────────
